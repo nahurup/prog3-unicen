@@ -41,6 +41,46 @@ public class Servicios {
         }
     }
 
+    /*
+     * complejidad temporal: O(1) amortizado — búsqueda en tabla hash por código.
+     */
+    public Paquete servicio1(String codigoPaquete) {
+        if (codigoPaquete == null) {
+            return null;
+        }
+        return paquetesPorCodigo.get(codigoPaquete);
+    }
+
+    /*
+     * complejidad temporal: O(n), con n la cantidad de paquetes que cumplen el
+     * criterio, se devuelve una copia de la lista armada previamente en el constructor
+     */
+    public List<Paquete> servicio2(boolean contieneAlimentos) {
+        List<Paquete> origen = contieneAlimentos ? paquetesConAlimentos : paquetesSinAlimentos;
+        return new ArrayList<>(origen);
+    }
+
+    /*
+     * complejidad temporal: O((max - min + 1) + r), con r la cantidad de paquetes
+     * en el rango de urgencia se concatenan los buckets de urgencia previamente armados
+     * si min > max, se retorna lista vacía.
+     */
+    public List<Paquete> servicio3(int urgenciaMinima, int urgenciaMaxima) {
+        if (urgenciaMinima > urgenciaMaxima) {
+            return new ArrayList<>();
+        }
+        int desde = Math.max(1, urgenciaMinima);
+        int hasta = Math.min(100, urgenciaMaxima);
+        if (desde > hasta) {
+            return new ArrayList<>();
+        }
+        List<Paquete> resultado = new ArrayList<>();
+        for (int u = desde; u <= hasta; u++) {
+            resultado.addAll(paquetesPorUrgencia.get(u));
+        }
+        return resultado;
+    }
+
     private void cargarCamiones(String path) throws IOException {
         List<String[]> lineas = leerCsv(path);
         if (lineas.isEmpty()) {
